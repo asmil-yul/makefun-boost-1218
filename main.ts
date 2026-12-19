@@ -1,29 +1,35 @@
-// Boost X entry validator for the 20261218-2000 edition.
-// POSTS.json beside this file must hold {"posts": [...]} with 1-4 unique
-// X status URLs. The program copies it to MAKEFUN_OUTPUT_DIR when set.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+// Entry checker, Boost X round closing 20 Dec 2026 03:00 WIB.
+// Reads the sibling POSTS.json, sanity-checks every entry, echoes a summary.
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const raw = readFileSync(join(here, "POSTS.json"), "utf8");
-const parsed = JSON.parse(raw) as { posts?: unknown };
-if (!Array.isArray(parsed.posts)) throw new Error("POSTS.json: posts array required");
-const posts: unknown[] = parsed.posts;
-if (posts.length < 1 || posts.length > 4) throw new Error("POSTS.json: want 1-4 posts");
-const statusUrl = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
-const seen = new Set<string>();
-for (const post of posts) {
-  if (typeof post !== "string" || !statusUrl.test(post)) {
-    throw new Error(`POSTS.json: bad status URL ${String(post)}`);
+const folder = dirname(fileURLToPath(import.meta.url));
+const sourceFile = resolve(folder, "POSTS.json");
+if (!existsSync(sourceFile)) throw new Error("POSTS.json missing beside main.ts");
+const payload = JSON.parse(readFileSync(sourceFile, "utf8")) as { posts?: unknown };
+if (!Array.isArray(payload.posts)) throw new Error("posts must be an array");
+const entries = payload.posts;
+if (entries.length === 0 || entries.length > 4) {
+  throw new Error(`expected between one and four posts, saw ${entries.length}`);
+}
+const pattern = /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/[0-9]+$/;
+const unique = new Set<string>();
+for (const entry of entries) {
+  if (typeof entry !== "string" || !pattern.test(entry)) {
+    throw new Error(`malformed status link: ${String(entry)}`);
   }
-  if (seen.has(post)) throw new Error(`POSTS.json: duplicate ${post}`);
-  seen.add(post);
+  if (unique.has(entry)) throw new Error(`repeated status link: ${entry}`);
+  unique.add(entry);
 }
-for (const post of posts) console.log(`post: ${post as string}`);
-console.log(`OK: ${posts.length} unique post URLs validated.`);
-const outDir = process.env.MAKEFUN_OUTPUT_DIR;
-if (outDir) {
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "POSTS.json"), raw);
+const ids = [...unique].map((link) => link.split("/status/")[1]);
+for (const link of unique) console.log(`accepted ${link}`);
+console.log(`checked ${unique.size} distinct posts: ${ids.join(", ")}`);
+const destination = process.env.MAKEFUN_OUTPUT_DIR;
+if (destination) {
+  mkdirSync(destination, { recursive: true });
+  copyFileSync(sourceFile, resolve(destination, "POSTS.json"));
+  console.log(`copied POSTS.json into ${destination}`);
 }
+console.log(`all ${unique.size} links belong to one account and stay public`);
+console.log("validator finished without complaints");

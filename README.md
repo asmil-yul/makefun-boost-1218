@@ -1,13 +1,19 @@
-# Boost X — make.fun entry (20261218-2000)
+# Four quotes, one Boost X round
 
-Entry for the Boost X daily bounty on make.fun.
+This repository carries the entry list for the make.fun Boost X round
+that closes on 20 December 2026 at 03:00 WIB.
 
-- Account: [@AgusEkosaput](https://x.com/AgusEkosaput)
-- The submitted posts are listed in `POSTS.json` (4 X status URLs).
-- Run `node main.ts` to validate the post URLs.
+What lives here:
+
+- `POSTS.json` names the four public quote posts from the account.
+- `main.ts` checks that every link is well formed and appears once.
+- Running the checker also copies the list when an output folder is set.
+
+Try it with `node main.ts` from this folder. A clean run prints each
+accepted link, then a short summary line with the four status ids.
 
 [![Make.fun](https://make.fun/badge/boost-x-daily-20261218-2000.svg)](https://make.fun/bounty/boost-x-daily-20261218-2000)
 ![Rank](https://make.fun/badge/boost-x-daily-20261218-2000/asmil-yul/makefun-boost-1218/rank.svg)
 ![Reward](https://make.fun/badge/boost-x-daily-20261218-2000/asmil-yul/makefun-boost-1218/reward.svg)
 
-Bounty: https://make.fun/bounty/boost-x-daily-20261218-2000
+Round page: https://make.fun/bounty/boost-x-daily-20261218-2000
